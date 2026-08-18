@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connexion — Yakro Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand"><strong>YAKRO MARKET</strong><span>YAMOUSSOUKRO</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="listings.html">Annonces</a>
+      <a href="jobs.html">Emplois</a>
+      <span class="divider"></span>
+      <span id="nav-auth-wrap"><a href="login.html" class="active">Connexion</a></span>
+      <a href="publier.html" class="btn btn-primary small">Déposer une annonce</a>
+    </nav>
+  </div>
+</header>
+
+<main class="auth-wrap">
+  <div class="auth-side">
+    <span class="eyebrow">Bon retour</span>
+    <h2>Reconnectez-vous à votre marché local.</h2>
+    <p>Gérez vos annonces, vos messages et vos favoris en un clin d'œil.</p>
+    <ul>
+      <li class="icon-inline"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9A1.5 1.5 0 0 1 18.5 16H10l-4.5 4v-4H5.5A1.5 1.5 0 0 1 4 14.5z"/></svg> Messagerie directe avec les acheteurs</li>
+      <li class="icon-inline"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14.5 9l6 .8-4.3 4.2 1 6-5.2-2.9-5.2 2.9 1-6L3.5 9.8l6-.8Z"/></svg> Vos annonces favorites sauvegardées</li>
+      <li class="icon-inline"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="12"/><line x1="12" y1="20" x2="12" y2="7"/><line x1="19" y1="20" x2="19" y2="14"/></svg> Statistiques de vues sur vos annonces</li>
+    </ul>
+  </div>
+  <div class="auth-form">
+    <div class="form-card">
+      <h1>Connexion</h1>
+      <p class="muted">Accédez à votre espace Yakro Market.</p>
+      <form id="login-form">
+        <div class="field"><label>Numéro de téléphone</label><input type="text" id="f-login-phone" placeholder="07 00 00 00 00" required></div>
+        <div class="field"><label>Mot de passe</label><input type="password" id="f-login-password" placeholder="••••••••" required></div>
+        <p id="login-error" class="photo-hint warn" style="display:none"></p>
+        <button class="btn btn-primary full" type="submit">Se connecter</button>
+      </form>
+      <div class="form-foot">Pas encore de compte ? <a href="register.html">Créer un compte</a></div>
+    </div>
+  </div>
+</main>
+<script src="js/auth.js"></script>
+<script>
+  document.getElementById('login-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const phoneEl = document.getElementById('f-login-phone');
+    const passwordEl = document.getElementById('f-login-password');
+    const errorEl = document.getElementById('login-error');
+
+    if(!phoneEl.value.trim()){ phoneEl.reportValidity(); return; }
+    if(!passwordEl.value.trim()){ passwordEl.reportValidity(); return; }
+
+    const result = await loginUser(phoneEl.value, passwordEl.value);
+    if(!result.ok){
+      errorEl.textContent = result.error;
+      errorEl.style.display = 'block';
+      return;
+    }
+    window.location.href = 'dashboard.html';
+  });
+</script>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h5 style="color:#fff;font-family:Manrope;font-size:20px;font-weight:800;letter-spacing:-0.02em">YAKRO MARKET</h5>
+        <p style="max-width:280px;font-size:14px;line-height:1.6">La marketplace locale de Yamoussoukro : annonces entre particuliers et offres d'emploi, en un seul endroit.</p>
+      </div>
+      <div>
+        <h5>Explorer</h5>
+        <a href="listings.html">Toutes les annonces</a>
+        <a href="jobs.html">Yakro Emplois</a>
+        <a href="publier.html">Déposer une annonce</a>
+        <a href="dashboard.html">Espace vendeur</a>
+      </div>
+      <div>
+        <h5>Catégories</h5>
+        <a href="listings.html">Véhicules</a>
+        <a href="listings.html">Immobilier</a>
+        <a href="listings.html">Électronique</a>
+        <a href="listings.html">Maison &amp; Jardin</a>
+      </div>
+      <div>
+        <h5>Aide</h5>
+        <a href="#">Conseils de sécurité</a>
+        <a href="#">Signaler une annonce</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Yakro Market — Yamoussoukro, Côte d'Ivoire</span>
+      <span>Maquette de démonstration</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

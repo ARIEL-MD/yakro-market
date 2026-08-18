@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Détail de l'annonce — Yakro Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand"><strong>YAKRO MARKET</strong><span>YAMOUSSOUKRO</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="listings.html" class="active">Annonces</a>
+      <a href="jobs.html">Emplois</a>
+      <span class="divider"></span>
+      <span id="nav-auth-wrap"><a href="login.html">Connexion</a></span>
+      <a href="publier.html" class="btn btn-primary small">Déposer une annonce</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page container">
+  <div id="listing-root"></div>
+
+  <div class="related-section" style="margin-top:70px" id="related-section">
+    <div class="section-head"><div><span class="eyebrow">À découvrir aussi</span><h2>Annonces similaires</h2></div></div>
+    <div class="grid" id="related-grid"></div>
+  </div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/render.js"></script>
+<script>
+  (async () => {
+  const id = parseInt(getParam('id') || '1', 10);
+  const data = await fetchListing(id);
+  const l = data.listing;
+
+  if(!l){
+    document.getElementById('related-section').style.display = 'none';
+    document.getElementById('listing-root').innerHTML = `
+      <div class="empty" style="text-align:center;padding:70px 20px;background:#fff;border:1px dashed #ddd;border-radius:16px">
+        <h2 style="margin-top:0">Aucune annonce à afficher</h2>
+        <p class="muted">Il n'y a pas encore d'annonces publiées sur Yakro Market.</p>
+        <a class="btn btn-primary" href="publier.html">Déposer la première annonce</a>
+      </div>`;
+    document.title = "Aucune annonce — Yakro Market";
+  } else {
+  const colors = CATEGORY_COLORS[l.category] || ["#ef6c19","#c9540c"];
+  const catIcon = icon(CATEGORY_ICONS[l.category] || "package", {size:56});
+  document.title = l.title + " — Yakro Market";
+
+  document.getElementById('listing-root').innerHTML = `
+    <div class="detail">
+      <div class="detail-media">
+        <div class="gallery-main" style="background:linear-gradient(135deg,${colors[0]},${colors[1]})">
+          ${l.image ? `<img src="${l.image}" alt="${l.title}">` : catIcon}
+        </div>
+        <div class="thumbs">
+          <div class="thumb thumb-sm${l.image ? ' has-photo' : ''}" style="--c1:${colors[0]};--c2:${colors[1]}">${l.image ? `<img src="${l.image}" alt="${l.title}">` : ''}</div>
+          <div class="thumb thumb-sm${l.image ? ' has-photo' : ''}" style="--c1:${colors[1]};--c2:${colors[0]}">${l.image ? `<img src="${l.image}" alt="${l.title}">` : ''}</div>
+          <div class="thumb thumb-sm${l.image ? ' has-photo' : ''}" style="--c1:${colors[0]};--c2:${colors[1]}">${l.image ? `<img src="${l.image}" alt="${l.title}">` : ''}</div>
+        </div>
+        <div class="description">
+          <h4>Description</h4>
+          <p>${l.description}</p>
+        </div>
+        <div class="spec-list">
+          ${l.specs.map(s => `<div><small>${s[0]}</small><strong>${s[1]}</strong></div>`).join("")}
+        </div>
+      </div>
+      <div class="detail-info">
+        <span class="eyebrow">${l.category}</span>
+        <h1>${l.title}</h1>
+        <div class="price">${money(l.price)}${l.priceSuffix || ""}</div>
+        <div class="location-line icon-inline">${icon('map-pin',{size:16})} ${l.location} · ${l.posted} · ${l.views} vues</div>
+
+        <div class="seller-card">
+          <div class="row">
+            <div class="avatar">${l.initials}</div>
+            <div>
+              <h4>${l.seller}</h4>
+              <small>Membre depuis ${l.memberSince}</small>
+              ${l.verified ? `<div class="verified icon-inline">${icon('check-circle',{size:15})} Profil vérifié</div>` : ''}
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary full" href="https://wa.me/${l.phone}" target="_blank" rel="noopener">Contacter sur WhatsApp</a>
+            <a class="btn btn-outline full" href="seller.html?id=${l.id}">Voir le profil vendeur</a>
+            <button class="btn btn-outline full icon-inline" type="button" style="justify-content:center">${icon('heart',{size:16})} Ajouter aux favoris</button>
+          </div>
+        </div>
+        <div class="safety-tip">
+          <div class="icon-inline">${icon('shield',{size:17})} <strong>Conseils de sécurité</strong></div>
+          <ul class="safety-tip-list">
+            <li>Ne payez jamais à l'avance, même pour une livraison</li>
+            <li>Donnez rendez-vous au vendeur dans un lieu public et sûr</li>
+            <li>Vérifiez bien l'article avant d'acheter : est-ce vraiment ce que vous voulez ?</li>
+            <li>Contrôlez que l'article emballé est bien celui que vous avez inspecté</li>
+            <li>Ne payez qu'une fois entièrement satisfait</li>
+          </ul>
+        </div>
+      </div>
+    </div>`;
+
+  const sameCategory = await fetchListings({category: l.category});
+  let related = sameCategory.filter(x => x.id !== l.id).slice(0,4);
+  if(!related.length){
+    const all = await fetchListings();
+    related = all.filter(x => x.id !== l.id).slice(0,4);
+  }
+  renderGrid('related-grid', related, listingCard);
+  }
+  })();
+</script>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h5 style="color:#fff;font-family:Manrope;font-size:20px;font-weight:800;letter-spacing:-0.02em">YAKRO MARKET</h5>
+        <p style="max-width:280px;font-size:14px;line-height:1.6">La marketplace locale de Yamoussoukro : annonces entre particuliers et offres d'emploi, en un seul endroit.</p>
+      </div>
+      <div>
+        <h5>Explorer</h5>
+        <a href="listings.html">Toutes les annonces</a>
+        <a href="jobs.html">Yakro Emplois</a>
+        <a href="publier.html">Déposer une annonce</a>
+        <a href="dashboard.html">Espace vendeur</a>
+      </div>
+      <div>
+        <h5>Catégories</h5>
+        <a href="listings.html">Véhicules</a>
+        <a href="listings.html">Immobilier</a>
+        <a href="listings.html">Électronique</a>
+        <a href="listings.html">Maison &amp; Jardin</a>
+      </div>
+      <div>
+        <h5>Aide</h5>
+        <a href="#">Conseils de sécurité</a>
+        <a href="#">Signaler une annonce</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Yakro Market — Yamoussoukro, Côte d'Ivoire</span>
+      <span>Maquette de démonstration</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

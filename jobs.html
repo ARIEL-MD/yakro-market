@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yakro Emplois — Offres d'emploi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand"><strong>YAKRO MARKET</strong><span>YAMOUSSOUKRO</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="listings.html">Annonces</a>
+      <a href="jobs.html" class="active">Emplois</a>
+      <span class="divider"></span>
+      <span id="nav-auth-wrap"><a href="login.html">Connexion</a></span>
+      <a href="publier.html" class="btn btn-primary small">Déposer une annonce</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="container">
+    <div class="section-head">
+      <div><span class="eyebrow">Yakro Emplois</span><h2>Offres d'emploi</h2></div>
+      <a class="btn btn-primary" href="register.html">Publier une offre</a>
+    </div>
+    <form class="filters-bar" onsubmit="return false">
+      <input class="grow" placeholder="Métier, entreprise...">
+      <input placeholder="Lieu">
+      <select><option>Tous les contrats</option><option>CDI</option><option>CDD</option><option>Stage</option><option>Intérim</option><option>Freelance</option><option>Mission</option></select>
+      <button class="btn btn-primary">Rechercher</button>
+    </form>
+    <p class="muted" id="result-count" style="margin-bottom:18px"></p>
+    <div class="grid cols-3" id="job-grid"></div>
+  </div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/render.js"></script>
+<script>
+  (async () => {
+    const jobs = await fetchJobs();
+    renderGrid('job-grid', jobs, jobCard);
+    document.getElementById('result-count').textContent = jobs.length + " offres trouvées";
+  })();
+</script>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h5 style="color:#fff;font-family:Manrope;font-size:20px;font-weight:800;letter-spacing:-0.02em">YAKRO MARKET</h5>
+        <p style="max-width:280px;font-size:14px;line-height:1.6">La marketplace locale de Yamoussoukro : annonces entre particuliers et offres d'emploi, en un seul endroit.</p>
+      </div>
+      <div>
+        <h5>Explorer</h5>
+        <a href="listings.html">Toutes les annonces</a>
+        <a href="jobs.html">Yakro Emplois</a>
+        <a href="publier.html">Déposer une annonce</a>
+        <a href="dashboard.html">Espace vendeur</a>
+      </div>
+      <div>
+        <h5>Catégories</h5>
+        <a href="listings.html">Véhicules</a>
+        <a href="listings.html">Immobilier</a>
+        <a href="listings.html">Électronique</a>
+        <a href="listings.html">Maison &amp; Jardin</a>
+      </div>
+      <div>
+        <h5>Aide</h5>
+        <a href="#">Conseils de sécurité</a>
+        <a href="#">Signaler une annonce</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Yakro Market — Yamoussoukro, Côte d'Ivoire</span>
+      <span>Maquette de démonstration</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

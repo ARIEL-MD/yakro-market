@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toutes les annonces — Yakro Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand"><strong>YAKRO MARKET</strong><span>YAMOUSSOUKRO</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="listings.html" class="active">Annonces</a>
+      <a href="jobs.html">Emplois</a>
+      <span class="divider"></span>
+      <span id="nav-auth-wrap"><a href="login.html">Connexion</a></span>
+      <a href="publier.html" class="btn btn-primary small">Déposer une annonce</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="container">
+    <div class="section-head">
+      <div><span class="eyebrow">Marketplace</span><h2>Toutes les annonces</h2></div>
+    </div>
+    <form class="filters-bar" id="filters-form" onsubmit="return false">
+      <input class="grow" id="f-search" placeholder="Rechercher une annonce...">
+      <select id="f-category">
+        <option value="">Toutes les catégories</option>
+        <option value="Véhicules">Véhicules</option>
+        <option value="Immobilier">Immobilier</option>
+        <option value="Électronique">Électronique</option>
+        <option value="Mode">Mode</option>
+        <option value="Maison &amp; Jardin">Maison &amp; Jardin</option>
+        <option value="Services">Services</option>
+      </select>
+      <select id="f-location"><option value="">Tous les quartiers</option><option>Habitat</option><option>Millionnaire</option><option>Kokrenou</option><option>Dioulakro</option><option>N'Zuessy</option><option>Morofé</option><option>Assabou</option><option>220 Logements</option><option>Énergie</option><option>Sopim</option><option>Belleville</option><option>Nanan</option><option>Quartier Thérèse</option><option>Sinzibo</option><option>Cabinébo</option><option>Kpangbassou 1</option><option>Kpangbassou 2</option><option>Makora</option><option>Riviera</option><option>Mofaitai</option><option>80 Logement</option></select>
+      <select id="f-sort"><option value="recent">Trier : plus récentes</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option></select>
+      <button class="btn btn-primary" type="submit">Filtrer</button>
+    </form>
+    <p class="muted" id="result-count" style="margin-bottom:18px"></p>
+    <div class="grid" id="listing-grid"></div>
+  </div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/render.js"></script>
+<script>
+  const searchInput = document.getElementById('f-search');
+  const categorySelect = document.getElementById('f-category');
+  const locationSelect = document.getElementById('f-location');
+  const sortSelect = document.getElementById('f-sort');
+
+  const catParam = getParam('cat');
+  if(catParam){
+    categorySelect.value = catParam;
+  }
+
+  async function applyFilters(){
+    const params = {};
+    const q = searchInput.value.trim();
+    if(q) params.search = q;
+    if(categorySelect.value) params.category = categorySelect.value;
+    if(locationSelect.value) params.location = locationSelect.value;
+    if(sortSelect.value && sortSelect.value !== 'recent') params.sort = sortSelect.value;
+
+    const items = await fetchListings(params);
+
+    renderGrid('listing-grid', items, listingCard, "Aucune annonce ne correspond à ces critères — <a href='publier.html' style='color:#ef6c19;font-weight:700'>déposez la vôtre</a>.");
+    document.getElementById('result-count').textContent = items.length ? (items.length + " annonce" + (items.length > 1 ? "s" : "") + " trouvée" + (items.length > 1 ? "s" : "")) : "";
+  }
+
+  document.getElementById('filters-form').addEventListener('submit', (e) => { e.preventDefault(); applyFilters(); });
+  categorySelect.addEventListener('change', applyFilters);
+  locationSelect.addEventListener('change', applyFilters);
+  sortSelect.addEventListener('change', applyFilters);
+
+  applyFilters();
+</script>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h5 style="color:#fff;font-family:Manrope;font-size:20px;font-weight:800;letter-spacing:-0.02em">YAKRO MARKET</h5>
+        <p style="max-width:280px;font-size:14px;line-height:1.6">La marketplace locale de Yamoussoukro : annonces entre particuliers et offres d'emploi, en un seul endroit.</p>
+      </div>
+      <div>
+        <h5>Explorer</h5>
+        <a href="listings.html">Toutes les annonces</a>
+        <a href="jobs.html">Yakro Emplois</a>
+        <a href="publier.html">Déposer une annonce</a>
+        <a href="dashboard.html">Espace vendeur</a>
+      </div>
+      <div>
+        <h5>Catégories</h5>
+        <a href="listings.html">Véhicules</a>
+        <a href="listings.html">Immobilier</a>
+        <a href="listings.html">Électronique</a>
+        <a href="listings.html">Maison &amp; Jardin</a>
+      </div>
+      <div>
+        <h5>Aide</h5>
+        <a href="#">Conseils de sécurité</a>
+        <a href="#">Signaler une annonce</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Yakro Market — Yamoussoukro, Côte d'Ivoire</span>
+      <span>Maquette de démonstration</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
